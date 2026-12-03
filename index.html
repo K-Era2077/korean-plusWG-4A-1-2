@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국어 단어 퀴즈 — 4A 1과·2과 통합 (SB &amp; WB)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #22263a;
+    --accent: #7c6fff;
+    --accent2: #ff6b9d;
+    --accent3: #43e8b0;
+    --accent4: #ffd166;
+    --text: #f0f0f8;
+    --sub: #8888aa;
+    --btn-h: 56px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+  .lang-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,11,18,0.97);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+  }
+  .lang-screen.show { display: flex; }
+  .lang-screen h2 { font-size: 26px; font-weight: 900; color: var(--text); margin-bottom: 4px; letter-spacing: -0.5px; }
+  .lang-screen p  { color: var(--sub); font-size: 14px; margin-bottom: 8px; text-align: center; }
+  .lang-grid { display: flex; flex-direction: column; gap: 10px; width: 310px; max-width: 100%; }
+  .pick-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 22px;
+    background: var(--card2);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 700; color: var(--text);
+    transition: all 0.18s;
+  }
+  .pick-btn .flag { font-size: 24px; }
+  .pick-btn:hover { border-color: var(--accent); background: rgba(124,111,255,0.14); }
+  .header { width: 100%; max-width: 580px; text-align: center; margin-bottom: 18px; }
+  .header h1 { font-size: 21px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 3px; }
+  .header p  { font-size: 13px; color: var(--sub); margin-bottom: 14px; }
+  .lang-tabs { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .lang-tab {
+    display: flex; align-items: center; gap: 5px;
+    padding: 8px 14px;
+    border-radius: 50px;
+    border: 2px solid transparent;
+    background: var(--card2);
+    color: var(--sub);
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .lang-tab .flag { font-size: 16px; }
+  .lang-tab:hover { border-color: var(--accent); color: var(--text); }
+  .lang-tab.active-en { border-color: #7c6fff; background: rgba(124,111,255,0.15); color: #a99fff; }
+  .lang-tab.active-zh { border-color: #ffd166; background: rgba(255,209,102,0.15); color: #ffd166; }
+  .lang-tab.active-ja { border-color: #ff6b9d; background: rgba(255,107,157,0.15); color: #ff8fb5; }
+  .lang-tab.active-vi { border-color: #43e8b0; background: rgba(67,232,176,0.15);  color: #43e8b0; }
+  .lang-tab.active-mn { border-color: #ce93d8; background: rgba(206,147,216,0.15); color: #ce93d8; }
+  .lang-tab.active-ru { border-color: #ff8a65; background: rgba(255,138,101,0.15); color: #ff8a65; }
+  .lang-tab.reverse-en { border-color: #7c6fff; background: rgba(124,111,255,0.32); color: #a99fff; box-shadow: 0 0 0 2px rgba(124,111,255,0.35) inset; }
+  .lang-tab.reverse-zh { border-color: #ffd166; background: rgba(255,209,102,0.32); color: #ffd166; box-shadow: 0 0 0 2px rgba(255,209,102,0.35) inset; }
+  .lang-tab.reverse-ja { border-color: #ff6b9d; background: rgba(255,107,157,0.32); color: #ff8fb5; box-shadow: 0 0 0 2px rgba(255,107,157,0.35) inset; }
+  .lang-tab.reverse-vi { border-color: #43e8b0; background: rgba(67,232,176,0.32);  color: #43e8b0; box-shadow: 0 0 0 2px rgba(67,232,176,0.35) inset; }
+  .lang-tab.reverse-mn { border-color: #ce93d8; background: rgba(206,147,216,0.32); color: #ce93d8; box-shadow: 0 0 0 2px rgba(206,147,216,0.35) inset; }
+  .lang-tab.reverse-ru { border-color: #ff8a65; background: rgba(255,138,101,0.32); color: #ff8a65; box-shadow: 0 0 0 2px rgba(255,138,101,0.35) inset; }
+  .reverse-badge {
+    display: inline-block;
+    font-size: 10px; font-weight: 900;
+    background: rgba(255,255,255,0.18);
+    border-radius: 6px;
+    padding: 1px 5px; margin-left: 2px;
+    vertical-align: middle;
+  }
+  .unit-tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .unit-tab {
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    background: var(--card);
+    color: var(--sub);
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .unit-tab:hover { border-color: var(--accent3); color: var(--text); }
+  .unit-tab.active { border-color: var(--accent3); background: rgba(67,232,176,0.14); color: var(--accent3); }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .q-direction {
+    font-size: 11px; font-weight: 700;
+    color: var(--sub);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .q-tag {
+    font-size: 11px; font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(124,111,255,0.16);
+    color: #b4aaff;
+  }
+  .quiz-card { width: 100%; max-width: 580px; background: var(--card); border-radius: 24px; padding: 26px 26px 22px; box-shadow: 0 8px 48px rgba(0,0,0,0.55); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: var(--card2); border-radius: 12px; padding: 10px 10px 9px; text-align: center; }
+  .stat-box .lbl { font-size: 11px; color: var(--sub); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+  .stat-box .val { font-size: 22px; font-weight: 900; line-height: 1; }
+  #score-val { color: var(--accent4); }
+  #combo-val { color: var(--accent2); }
+  #wrong-val { color: #ff5757; }
+  .round-row { display: none; align-items: center; gap: 9px; margin-bottom: 12px; font-size: 12px; font-weight: 700; color: var(--sub); }
+  .round-row.visible { display: flex; }
+  .rbar-wrap { flex: 1; height: 5px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+  .rbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent3), var(--accent)); border-radius: 99px; transition: width 0.3s ease; width: 0%; }
+  #round-lbl { white-space: nowrap; color: var(--accent3); }
+  #round-cnt { white-space: nowrap; }
+  .timer-wrap { height: 6px; background: var(--card2); border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+  .timer-fill { height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.1s linear, background 0.5s; }
+  .timer-fill.danger { background: linear-gradient(90deg, #ff4d4d, #ff9900); }
+  .q-area { min-height: 84px; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+  .q-word { font-size: 28px; font-weight: 900; text-align: center; line-height: 1.3; letter-spacing: -0.5px; word-break: keep-all; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    min-height: var(--btn-h);
+    border-radius: 12px;
+    border: 2px solid var(--card2);
+    background: var(--card2);
+    color: var(--text);
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    padding: 10px 18px;
+    text-align: left;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(124,111,255,0.1); }
+  .opt-btn.correct { border-color: var(--accent3); background: rgba(67,232,176,0.17); color: var(--accent3); animation: pulse-ok 0.3s ease; }
+  .opt-btn.wrong   { border-color: #ff5757; background: rgba(255,87,87,0.14); color: #ff5757; animation: shake 0.35s ease; }
+  .opt-btn:disabled { cursor: default; }
+  .feedback { min-height: 26px; margin-top: 15px; font-size: 15px; font-weight: 700; text-align: center; }
+  .feedback.ok    { color: var(--accent3); }
+  .feedback.bad   { color: #ff5757; }
+  .feedback.combo { color: var(--accent4); font-size: 17px; animation: bounce 0.4s alternate infinite; }
+  .tip { margin-top: 14px; font-size: 11px; color: var(--sub); text-align: center; opacity: 0.8; }
+  .cel-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 300; justify-content: center; align-items: center; }
+  .cel-overlay.show { display: flex; }
+  .cel-box { background: var(--card); border: 2px solid var(--accent4); border-radius: 24px; padding: 44px 38px; text-align: center; animation: pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275); max-width: 360px; width: 90%; }
+  .cel-box h1 { font-size: 32px; color: var(--accent4); margin-bottom: 10px; line-height: 1.2; }
+  .cel-box p  { font-size: 17px; color: var(--text); margin-bottom: 26px; line-height: 1.5; }
+  .cel-box button { background: var(--accent4); border: none; color: #1a1400; font-family: inherit; font-size: 16px; font-weight: 900; padding: 13px 32px; border-radius: 50px; cursor: pointer; transition: opacity 0.2s; }
+  .cel-box button:hover { opacity: 0.85; }
+  @keyframes pop      { from { transform: scale(0.5); opacity:0; } to { transform: scale(1); opacity:1; } }
+  @keyframes bounce   { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+  @keyframes shake    { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes pulse-ok { 0%{transform:scale(1)} 50%{transform:scale(1.03)} 100%{transform:scale(1)} }
+</style>
+</head>
+<body>
+
+<div class="lang-screen show" id="lang-screen">
+  <h2>🌍 언어를 선택하세요</h2>
+  <p>서울대 한국어+ 4A 1과·2과 통합 (SB &amp; WB)<br>한국어 단어를 어느 언어로 학습할까요?</p>
+  <div class="lang-grid">
+    <button class="pick-btn" onclick="pickLang('en')"><span class="flag">🇺🇸</span> English (영어)</button>
+    <button class="pick-btn" onclick="pickLang('zh')"><span class="flag">🇨🇳</span> 中文 (중국어)</button>
+    <button class="pick-btn" onclick="pickLang('ja')"><span class="flag">🇯🇵</span> 日本語 (일본어)</button>
+    <button class="pick-btn" onclick="pickLang('mn')"><span class="flag">🇲🇳</span> Монгол (몽골어)</button>
+    <button class="pick-btn" onclick="pickLang('vi')"><span class="flag">🇻🇳</span> Tiếng Việt (베트남어)</button>
+    <button class="pick-btn" onclick="pickLang('ru')"><span class="flag">🇷🇺</span> Русский (러시아어)</button>
+  </div>
+</div>
+
+<div class="header">
+  <h1>🧠 4A 1과·2과 통합 단어 퀴즈</h1>
+  <p>서울대 한국어+ 4A SB &amp; WB (1-1 · 1-2 · 2-1 · 2-2) · 총 163개 단어</p>
+  <div class="lang-tabs">
+    <button class="lang-tab" id="tab-en" onclick="switchLang('en')"><span class="flag">🇺🇸</span> EN</button>
+    <button class="lang-tab" id="tab-zh" onclick="switchLang('zh')"><span class="flag">🇨🇳</span> 中文</button>
+    <button class="lang-tab" id="tab-ja" onclick="switchLang('ja')"><span class="flag">🇯🇵</span> 日本語</button>
+    <button class="lang-tab" id="tab-mn" onclick="switchLang('mn')"><span class="flag">🇲🇳</span> Монгол</button>
+    <button class="lang-tab" id="tab-vi" onclick="switchLang('vi')"><span class="flag">🇻🇳</span> Việt</button>
+    <button class="lang-tab" id="tab-ru" onclick="switchLang('ru')"><span class="flag">🇷🇺</span> РУ</button>
+  </div>
+  <div class="unit-tabs">
+    <button class="unit-tab active" id="unit-all" onclick="switchUnit('all')">전체</button>
+    <button class="unit-tab" id="unit-1-1" onclick="switchUnit('1-1')">1-1 진로</button>
+    <button class="unit-tab" id="unit-1-2" onclick="switchUnit('1-2')">1-2 능력과 자질</button>
+    <button class="unit-tab" id="unit-2-1" onclick="switchUnit('2-1')">2-1 질병과 증상</button>
+    <button class="unit-tab" id="unit-2-2" onclick="switchUnit('2-2')">2-2 건강한 습관</button>
+  </div>
+</div>
+
+<div class="quiz-card" id="quiz-card" style="display:none">
+  <div class="stats">
+    <div class="stat-box"><div class="lbl">점수</div><div class="val" id="score-val">0</div></div>
+    <div class="stat-box"><div class="lbl">연속 정답 🔥</div><div class="val" id="combo-val">0</div></div>
+    <div class="stat-box"><div class="lbl">연속 오답 💀</div><div class="val" id="wrong-val">0</div></div>
+  </div>
+  <div class="round-row" id="round-row">
+    <span id="round-lbl">라운드 1</span>
+    <div class="rbar-wrap"><div class="rbar-fill" id="rbar-fill"></div></div>
+    <span id="round-cnt">0/0</span>
+  </div>
+  <div class="timer-wrap"><div class="timer-fill" id="timer-fill"></div></div>
+  <div class="q-area">
+    <div>
+      <div class="q-meta">
+        <span class="q-direction" id="q-direction"></span>
+        <span class="q-tag" id="q-tag"></span>
+      </div>
+      <div class="q-word" id="q-word">—</div>
+    </div>
+  </div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="tip">💡 선택된 언어 버튼을 한 번 더 누르면 역방향(외국어 → 한국어) 모드로 전환됩니다.</div>
+</div>
+
+<div class="cel-overlay" id="cel-overlay">
+  <div class="cel-box">
+    <h1 id="cel-title">🎉</h1>
+    <p  id="cel-msg"></p>
+    <button onclick="closeCelebration()">계속하기 ➔</button>
+  </div>
+</div>
+
+<script>
+const wordData = [
+  {
+    "ko": "진로를 정하다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to determine one's career",
+    "zh": "决定前途",
+    "ja": "進路を決める",
+    "mn": "мэргэжлээ сонгох",
+    "vi": "định hướng nghề nghiệp",
+    "ru": "определиться с карьерой"
+  },
+  {
+    "ko": "진로를 고민하다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to worry about one's career",
+    "zh": "为前途烦恼",
+    "ja": "進路に悩む",
+    "mn": "ирээдүйнхээ талаар санаа зовох",
+    "vi": "trăn trở về con đường tương lai",
+    "ru": "беспокоиться о карьере"
+  },
+  {
+    "ko": "진로를 바꾸다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to change one's career",
+    "zh": "改变方向",
+    "ja": "進路を変える",
+    "mn": "замаа өөрчлөх",
+    "vi": "thay đổi con đường sự nghiệp",
+    "ru": "сменить направление карьеры"
+  },
+  {
+    "ko": "창업하다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to start a business",
+    "zh": "创业",
+    "ja": "起業する",
+    "mn": "бизнес эхлүүлэх",
+    "vi": "khởi nghiệp",
+    "ru": "начинать бизнес"
+  },
+  {
+    "ko": "대학원에 진학하다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to enter graduate school",
+    "zh": "上研究生院",
+    "ja": "大学院に進学する",
+    "mn": "магистрантурт элсэх",
+    "vi": "học lên cao học",
+    "ru": "поступать в магистратуру"
+  },
+  {
+    "ko": "취업하다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to get a job",
+    "zh": "就业",
+    "ja": "就職する",
+    "mn": "ажилд орох",
+    "vi": "tìm việc",
+    "ru": "устроиться на работу"
+  },
+  {
+    "ko": "소질이 있다 / 없다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to have talent / to not have talent",
+    "zh": "有 / 没有天分",
+    "ja": "素質がある / ない",
+    "mn": "авьяастай / авьяасгүй",
+    "vi": "có / không có năng khiếu",
+    "ru": "иметь / не иметь талант"
+  },
+  {
+    "ko": "전공을 살리다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to make the most of one's major",
+    "zh": "专业对口",
+    "ja": "専攻を活かす",
+    "mn": "мэргэжлээ ашиглах",
+    "vi": "phát huy chuyên ngành",
+    "ru": "работать по специальности"
+  },
+  {
+    "ko": "적성에 맞다 / 안 맞다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to match one's aptitude / to not match one's aptitude",
+    "zh": "符合 / 不符合天性",
+    "ja": "適性に合う / 合わない",
+    "mn": "сонирхолд нийцэх / нийцэхгүй",
+    "vi": "phù hợp / không phù hợp với năng lực bản thân",
+    "ru": "подходить / не подходить по призванию"
+  },
+  {
+    "ko": "전망이 밝다 / 어둡다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "future is bright / dark",
+    "zh": "前景光明 / 暗淡",
+    "ja": "見通しが明るい / 暗い",
+    "mn": "ирээдүй гэрэлтэй / бүдэг",
+    "vi": "tương lai tươi sáng / mờ mịt",
+    "ru": "светлое / тёмное будущее"
+  },
+  {
+    "ko": "생활비",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "living expenses",
+    "zh": "生活费",
+    "ja": "生活費",
+    "mn": "амьжиргааны зардал",
+    "vi": "phí sinh hoạt",
+    "ru": "расходы на жизнь"
+  },
+  {
+    "ko": "분야",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "area",
+    "zh": "领域",
+    "ja": "分野",
+    "mn": "салбар",
+    "vi": "lĩnh vực",
+    "ru": "область"
+  },
+  {
+    "ko": "디자인과",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "Design Department",
+    "zh": "设计系",
+    "ja": "デザイン学科",
+    "mn": "дизайны тэнхим",
+    "vi": "khoa thiết kế",
+    "ru": "факультет дизайна"
+  },
+  {
+    "ko": "작업하다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to work",
+    "zh": "工作",
+    "ja": "作業する",
+    "mn": "ажиллах",
+    "vi": "làm việc",
+    "ru": "работать"
+  },
+  {
+    "ko": "시식",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "food sampling",
+    "zh": "品尝",
+    "ja": "試食",
+    "mn": "амталгаа",
+    "vi": "ăn thử",
+    "ru": "дегустация"
+  },
+  {
+    "ko": "관련되다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to be related",
+    "zh": "有关",
+    "ja": "関連する",
+    "mn": "холбоотой байх",
+    "vi": "có liên quan",
+    "ru": "быть связанным"
+  },
+  {
+    "ko": "그다지",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "not as much",
+    "zh": "不太",
+    "ja": "それほど",
+    "mn": "төдийлөн",
+    "vi": "không... lắm",
+    "ru": "не так уж"
+  },
+  {
+    "ko": "경험을 쌓다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to gain experience",
+    "zh": "积累经验",
+    "ja": "経験を積む",
+    "mn": "туршлага хуримтлуулах",
+    "vi": "tích lũy kinh nghiệm",
+    "ru": "набираться опыта"
+  },
+  {
+    "ko": "훈련사",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "trainer",
+    "zh": "训练师",
+    "ja": "訓練士",
+    "mn": "сургагч",
+    "vi": "huấn luyện viên",
+    "ru": "дрессировщик"
+  },
+  {
+    "ko": "훈련시키다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to train",
+    "zh": "训练",
+    "ja": "訓練する",
+    "mn": "сургах",
+    "vi": "huấn luyện, đào tạo",
+    "ru": "дрессировать"
+  },
+  {
+    "ko": "받아들이다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to accept",
+    "zh": "接受",
+    "ja": "受け入れる",
+    "mn": "хүлээн авах",
+    "vi": "tiếp nhận, tiếp thu, chấp nhận",
+    "ru": "принимать"
+  },
+  {
+    "ko": "자질",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "quality",
+    "zh": "资质",
+    "ja": "資質",
+    "mn": "ур чадвар",
+    "vi": "tố chất",
+    "ru": "способности, задатки, качество"
+  },
+  {
+    "ko": "휴일",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "day off",
+    "zh": "假日",
+    "ja": "休日",
+    "mn": "амралтын өдөр",
+    "vi": "ngày nghỉ",
+    "ru": "выходной день"
+  },
+  {
+    "ko": "불규칙하다",
+    "unit": "1-1",
+    "book": "SB",
+    "en": "to be irregular",
+    "zh": "不规律",
+    "ja": "不規則だ",
+    "mn": "тогтмол бус",
+    "vi": "không đều đặn",
+    "ru": "нерегулярный"
+  },
+  {
+    "ko": "과학 기술",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "science and technology",
+    "zh": "科学技术",
+    "ja": "科学技術",
+    "mn": "шинжлэх ухаан ба технологи",
+    "vi": "khoa học và công nghệ",
+    "ru": "наука и технологии"
+  },
+  {
+    "ko": "어리석다",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "to be foolish",
+    "zh": "愚蠢",
+    "ja": "愚かだ",
+    "mn": "тэнэг",
+    "vi": "ngốc ngếch, khờ khạo",
+    "ru": "быть глупым"
+  },
+  {
+    "ko": "책임지다",
+    "unit": "1-1,1-2",
+    "book": "WB/SB",
+    "en": "to take responsibility",
+    "zh": "负责",
+    "ja": "責任を負う",
+    "mn": "хариуцлага хүлээх",
+    "vi": "chịu trách nhiệm",
+    "ru": "нести ответственность"
+  },
+  {
+    "ko": "번역",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "translation",
+    "zh": "翻译",
+    "ja": "翻訳",
+    "mn": "орчуулга",
+    "vi": "biên dịch",
+    "ru": "перевод"
+  },
+  {
+    "ko": "유치원",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "kindergarten",
+    "zh": "幼儿园",
+    "ja": "幼稚園",
+    "mn": "цэцэрлэг",
+    "vi": "trường mẫu giáo",
+    "ru": "детский сад"
+  },
+  {
+    "ko": "여전히",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "still",
+    "zh": "仍然",
+    "ja": "相変わらず",
+    "mn": "урьдын адил",
+    "vi": "vẫn",
+    "ru": "по-прежнему"
+  },
+  {
+    "ko": "성산일출봉",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "Seongsan Ilchulbong (Sunrise Peak)",
+    "zh": "城山日出峰",
+    "ja": "城山日出峰 (ソンサンイルチュルボン)",
+    "mn": "Сонсан Илчулбон (Нар мандах оргил)",
+    "vi": "Seongsan Ilchulbong",
+    "ru": "Пик Сончан Ильчхульбон (место встречи рассвета на о. Чеджу)"
+  },
+  {
+    "ko": "등록비",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "registration fee",
+    "zh": "注册费",
+    "ja": "登録費",
+    "mn": "бүртгэлийн хураамж",
+    "vi": "phí đăng ký",
+    "ru": "регистрационный сбор"
+  },
+  {
+    "ko": "한턱내다",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "to treat",
+    "zh": "请客",
+    "ja": "おごる",
+    "mn": "дайлах",
+    "vi": "chiêu đãi",
+    "ru": "угощать"
+  },
+  {
+    "ko": "선호하다",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "to prefer",
+    "zh": "偏爱",
+    "ja": "好む",
+    "mn": "илүүд үзэх",
+    "vi": "ưa thích",
+    "ru": "предпочитать"
+  },
+  {
+    "ko": "자막",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "subtitle",
+    "zh": "字幕",
+    "ja": "字幕",
+    "mn": "хадмал орчуулга",
+    "vi": "phụ đề",
+    "ru": "субтитры"
+  },
+  {
+    "ko": "밤새도록",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "all night long",
+    "zh": "通宵",
+    "ja": "一晩中",
+    "mn": "шөнөжин",
+    "vi": "suốt đêm",
+    "ru": "всю ночь напролёт"
+  },
+  {
+    "ko": "집중력",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "concentration",
+    "zh": "注意力",
+    "ja": "集中力",
+    "mn": "төвлөрөл",
+    "vi": "sự tập trung",
+    "ru": "концентрация"
+  },
+  {
+    "ko": "인스턴트",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "instant",
+    "zh": "速食",
+    "ja": "インスタント",
+    "mn": "түргэн",
+    "vi": "ăn liền",
+    "ru": "растворимый (быстрого приготовления)"
+  },
+  {
+    "ko": "양치질하다",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "to brush teeth",
+    "zh": "刷牙",
+    "ja": "歯を磨く",
+    "mn": "шүдээ угаах",
+    "vi": "đánh răng",
+    "ru": "чистить зубы"
+  },
+  {
+    "ko": "충치",
+    "unit": "1-1",
+    "book": "WB",
+    "en": "cavity",
+    "zh": "蛀牙",
+    "ja": "虫歯",
+    "mn": "шүдний цоорол",
+    "vi": "sâu răng",
+    "ru": "кариес"
+  },
+  {
+    "ko": "공감 능력이 뛰어나다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to have extraordinary empathy",
+    "zh": "共情能力强",
+    "ja": "共感能力に優れる",
+    "mn": "бусдыг ойлгох чадвар сайтай",
+    "vi": "có khả năng đồng cảm tốt",
+    "ru": "обладать высоким уровнем эмпатии"
+  },
+  {
+    "ko": "리더십이 있다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to have leadership",
+    "zh": "有领导能力",
+    "ja": "リーダーシップがある",
+    "mn": "манлайлах чадвартай",
+    "vi": "có năng lực lãnh đạo",
+    "ru": "иметь лидерские качества"
+  },
+  {
+    "ko": "설득력이 있다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to be persuasive",
+    "zh": "有说服力",
+    "ja": "説得力がある",
+    "mn": "ятгах чадвартай",
+    "vi": "có sức thuyết phục",
+    "ru": "быть убедительным"
+  },
+  {
+    "ko": "유머 감각이 있다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to have a sense of humor",
+    "zh": "有幽默感",
+    "ja": "ユーモアのセンスがある",
+    "mn": "хошин шогийн мэдрэмжтэй",
+    "vi": "có khiếu hài hước",
+    "ru": "иметь чувство юмора"
+  },
+  {
+    "ko": "책임감이 강하다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to have a strong sense of responsibility",
+    "zh": "责任心强",
+    "ja": "責任感が強い",
+    "mn": "хариуцлагатай",
+    "vi": "có tinh thần trách nhiệm cao",
+    "ru": "иметь сильное чувство ответственности"
+  },
+  {
+    "ko": "긍정적",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "positive",
+    "zh": "积极",
+    "ja": "肯定的",
+    "mn": "эерэг",
+    "vi": "tích cực",
+    "ru": "позитивный"
+  },
+  {
+    "ko": "도전적",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to be challenging",
+    "zh": "有挑战性的",
+    "ja": "挑戦的",
+    "mn": "сорилттой",
+    "vi": "tính thử thách",
+    "ru": "амбициозный, представлять собой вызов"
+  },
+  {
+    "ko": "사교적",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "sociable",
+    "zh": "社交的",
+    "ja": "社交的",
+    "mn": "нийтэч",
+    "vi": "hòa đồng",
+    "ru": "общительный"
+  },
+  {
+    "ko": "적극적",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "active",
+    "zh": "积极",
+    "ja": "積極的",
+    "mn": "идэвхтэй",
+    "vi": "tích cực",
+    "ru": "активный"
+  },
+  {
+    "ko": "창의적",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "creative",
+    "zh": "有创意的",
+    "ja": "創造的",
+    "mn": "бүтээлч",
+    "vi": "sáng tạo",
+    "ru": "творческий"
+  },
+  {
+    "ko": "특성",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "characteristics",
+    "zh": "特性",
+    "ja": "特性",
+    "mn": "онцлог",
+    "vi": "đặc tính",
+    "ru": "характеристика"
+  },
+  {
+    "ko": "장점",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "strength",
+    "zh": "优点",
+    "ja": "長所",
+    "mn": "давуу тал",
+    "vi": "ưu điểm",
+    "ru": "сильная сторона"
+  },
+  {
+    "ko": "또한",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "also",
+    "zh": "而且",
+    "ja": "また",
+    "mn": "мөн",
+    "vi": "ngoài ra",
+    "ru": "также"
+  },
+  {
+    "ko": "인재상",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "type of talent",
+    "zh": "人才观",
+    "ja": "人材像",
+    "mn": "хүсдэг хүний дүр төрх",
+    "vi": "hình mẫu nhân tài lý tưởng",
+    "ru": "идеальный кандидат, желаемый тип специалиста"
+  },
+  {
+    "ko": "배려하다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to be considerate",
+    "zh": "关怀",
+    "ja": "配慮する",
+    "mn": "хүндэтгэх",
+    "vi": "quan tâm",
+    "ru": "заботиться, учитывать чувства других"
+  },
+  {
+    "ko": "어우러지다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to get along",
+    "zh": "融合",
+    "ja": "調和する",
+    "mn": "зохицох",
+    "vi": "hòa hợp",
+    "ru": "гармонично сочетаться, сливаться"
+  },
+  {
+    "ko": "소통하다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to communicate",
+    "zh": "沟通",
+    "ja": "疎通する",
+    "mn": "харилцах",
+    "vi": "giao tiếp",
+    "ru": "общаться"
+  },
+  {
+    "ko": "이끌다",
+    "unit": "1-2",
+    "book": "SB/WB",
+    "en": "to lead",
+    "zh": "引领",
+    "ja": "導く",
+    "mn": "удирдан чиглүүлэх",
+    "vi": "dẫn dắt",
+    "ru": "вести"
+  },
+  {
+    "ko": "효과적",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "effective",
+    "zh": "有效",
+    "ja": "効果的",
+    "mn": "үр дүнтэй",
+    "vi": "hiệu quả",
+    "ru": "эффективный"
+  },
+  {
+    "ko": "중심",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "center",
+    "zh": "中心",
+    "ja": "中心",
+    "mn": "төв",
+    "vi": "trung tâm",
+    "ru": "центр"
+  },
+  {
+    "ko": "기술하다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to describe",
+    "zh": "记述",
+    "ja": "記述する",
+    "mn": "тодорхойлон бичих",
+    "vi": "miêu tả",
+    "ru": "описывать"
+  },
+  {
+    "ko": "입장",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "position",
+    "zh": "立场",
+    "ja": "立場",
+    "mn": "байр суурь",
+    "vi": "lập trường",
+    "ru": "позиция"
+  },
+  {
+    "ko": "객관적",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "objective",
+    "zh": "客观",
+    "ja": "客観的",
+    "mn": "бодитой",
+    "vi": "khách quan",
+    "ru": "объективный"
+  },
+  {
+    "ko": "평가하다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to evaluate",
+    "zh": "评价",
+    "ja": "評価する",
+    "mn": "үнэлэх",
+    "vi": "đánh giá",
+    "ru": "оценивать"
+  },
+  {
+    "ko": "포함시키다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to include",
+    "zh": "包括",
+    "ja": "含める",
+    "mn": "оруулах",
+    "vi": "bao gồm",
+    "ru": "включать"
+  },
+  {
+    "ko": "원하다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to want",
+    "zh": "希望",
+    "ja": "望む",
+    "mn": "хүсэх",
+    "vi": "mong muốn",
+    "ru": "желать"
+  },
+  {
+    "ko": "제시하다",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "to present",
+    "zh": "提出",
+    "ja": "提示する",
+    "mn": "танилцуулах",
+    "vi": "trình bày",
+    "ru": "представлять, предлагать"
+  },
+  {
+    "ko": "바탕",
+    "unit": "1-2",
+    "book": "SB",
+    "en": "basis",
+    "zh": "基础",
+    "ja": "土台",
+    "mn": "үндэс",
+    "vi": "nền tảng",
+    "ru": "основа"
+  },
+  {
+    "ko": "시도하다",
+    "unit": "1-2",
+    "book": "WB",
+    "en": "to attempt",
+    "zh": "尝试",
+    "ja": "試す",
+    "mn": "оролдох",
+    "vi": "thử, thử nghiệm",
+    "ru": "пытаться"
+  },
+  {
+    "ko": "고려하다",
+    "unit": "1-2",
+    "book": "WB",
+    "en": "to consider",
+    "zh": "考虑",
+    "ja": "考慮する",
+    "mn": "харгалзан үзэх",
+    "vi": "cân nhắc",
+    "ru": "учитывать / принимать во внимание"
+  },
+  {
+    "ko": "알려지다",
+    "unit": "1-2",
+    "book": "WB",
+    "en": "to be known",
+    "zh": "闻名",
+    "ja": "知られる",
+    "mn": "танигдах",
+    "vi": "được biết đến",
+    "ru": "быть известным"
+  },
+  {
+    "ko": "올림픽",
+    "unit": "1-2",
+    "book": "WB",
+    "en": "Olympics",
+    "zh": "奥运会",
+    "ja": "オリンピック",
+    "mn": "олимп",
+    "vi": "Thế vận hội Olympic",
+    "ru": "Олимпийские игры"
+  },
+  {
+    "ko": "종목",
+    "unit": "1-2",
+    "book": "WB",
+    "en": "sports event",
+    "zh": "项目",
+    "ja": "種目",
+    "mn": "спортын төрөл",
+    "vi": "danh mục",
+    "ru": "спортивная дисциплина"
+  },
+  {
+    "ko": "금메달을 따다",
+    "unit": "1-2",
+    "book": "WB",
+    "en": "to win a gold medal",
+    "zh": "获得金牌",
+    "ja": "金メダルを取る",
+    "mn": "алтан медаль авах",
+    "vi": "giành huy chương vàng",
+    "ru": "выиграть золотую медаль"
+  },
+  {
+    "ko": "가스가 차다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to be gassy",
+    "zh": "胀气",
+    "ja": "ガスがたまる",
+    "mn": "гэдэс дүүрэх",
+    "vi": "đầy hơi",
+    "ru": "вздутие живота"
+  },
+  {
+    "ko": "피부가 가렵다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "skin is itchy",
+    "zh": "皮肤痒",
+    "ja": "肌がかゆい",
+    "mn": "арьс загатнах",
+    "vi": "ngứa da",
+    "ru": "кожный зуд"
+  },
+  {
+    "ko": "재채기를 하다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to sneeze",
+    "zh": "打喷嚏",
+    "ja": "くしゃみをする",
+    "mn": "найтаах",
+    "vi": "hắt xì",
+    "ru": "чихать"
+  },
+  {
+    "ko": "두드러기가 나다 / 얼굴에 뭐가 나다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to have a rash / to have a facial breakout",
+    "zh": "起荨麻疹 / 脸上长东西",
+    "ja": "蕁麻疹が出る / 顔にできものができる",
+    "mn": "чонон хөрвөс туурах / нүүрэн дээр юм гарах",
+    "vi": "nổi mề đay / nổi mụn trên mặt",
+    "ru": "покрыться крапивницей / появились высыпания на лице"
+  },
+  {
+    "ko": "눈이 건조하다 / 충혈되다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "eyes are dry / bloodshot",
+    "zh": "眼睛干涩 / 充血",
+    "ja": "目が乾燥する / 充血する",
+    "mn": "нүд хуурайших / улайх",
+    "vi": "khô mắt / đau mắt đỏ",
+    "ru": "сухость / покраснение глаз"
+  },
+  {
+    "ko": "어깨가 / 목이 뻣뻣하다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to have stiff shoulders / to have a stiff neck",
+    "zh": "肩膀 / 脖子僵硬",
+    "ja": "肩が / 首が凝る",
+    "mn": "мөр / хүзүү хөших",
+    "vi": "mỏi vai / cổ bị cứng cơ",
+    "ru": "затекли плечи / шея"
+  },
+  {
+    "ko": "눈이 빠지다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "eyes are popping out",
+    "zh": "望眼欲穿",
+    "ja": "目玉が取れる",
+    "mn": "нүд унадаг",
+    "vi": "đợi mỏi mòn, đợi dài cổ",
+    "ru": "глаза на лоб лезут"
+  },
+  {
+    "ko": "머리가 깨지다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to have a splitting headache",
+    "zh": "头要裂了",
+    "ja": "頭が割れる",
+    "mn": "толгой хагарах",
+    "vi": "đau đầu như búa bổ",
+    "ru": "голова раскалывается"
+  },
+  {
+    "ko": "배가 터지다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "stomach is bursting",
+    "zh": "肚子要爆炸了",
+    "ja": "お腹がちぎれる",
+    "mn": "гэдэс хагарах",
+    "vi": "no căng bụng",
+    "ru": "живот разрывается"
+  },
+  {
+    "ko": "팔이 빠지다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to have a dislocated shoulder",
+    "zh": "胳膊脱臼了",
+    "ja": "腕が抜ける",
+    "mn": "гар мултрах",
+    "vi": "mỏi rã rời tay",
+    "ru": "рука отваливается"
+  },
+  {
+    "ko": "귀가 떨어져 나가다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "ears are falling off",
+    "zh": "耳朵要冻掉了",
+    "ja": "耳が取れる",
+    "mn": "чих хөлдөж унах",
+    "vi": "nhức tai (đau tai vì phải nghe ai đó nói quá lâu)",
+    "ru": "уши отваливаются (например от холода)"
+  },
+  {
+    "ko": "곤충",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "insect",
+    "zh": "昆虫",
+    "ja": "昆虫",
+    "mn": "шавж",
+    "vi": "côn trùng",
+    "ru": "насекомое"
+  },
+  {
+    "ko": "놀이기구",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "amusement park ride",
+    "zh": "游乐设施",
+    "ja": "アトラクション",
+    "mn": "тоглоом",
+    "vi": "trò chơi giải trí",
+    "ru": "аттракцион"
+  },
+  {
+    "ko": "식은땀이 나다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to break out in a cold sweat",
+    "zh": "出冷汗",
+    "ja": "冷や汗をかく",
+    "mn": "хүйтэн хөлс гарах",
+    "vi": "đổ mồ hôi lạnh",
+    "ru": "покрыться холодным потом"
+  },
+  {
+    "ko": "환기",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "ventilation",
+    "zh": "通风",
+    "ja": "換気",
+    "mn": "агаар сэлгэлт",
+    "vi": "thông gió",
+    "ru": "вентиляция"
+  },
+  {
+    "ko": "꼼꼼히",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "thoroughly",
+    "zh": "仔细地",
+    "ja": "几帳面に",
+    "mn": "нягт нямбай",
+    "vi": "kỹ lưỡng",
+    "ru": "тщательно"
+  },
+  {
+    "ko": "깜빡거리다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to blink",
+    "zh": "眨眼",
+    "ja": "点滅する",
+    "mn": "анивчих",
+    "vi": "nhấp nháy",
+    "ru": "мигать"
+  },
+  {
+    "ko": "쬐다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to bask",
+    "zh": "晒",
+    "ja": "浴びる",
+    "mn": "ээх",
+    "vi": "tắm (nắng)",
+    "ru": "греться на солнце"
+  },
+  {
+    "ko": "두드리다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to tap",
+    "zh": "敲",
+    "ja": "叩く",
+    "mn": "тогших",
+    "vi": "gõ",
+    "ru": "стучать"
+  },
+  {
+    "ko": "스트레칭",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "stretching",
+    "zh": "伸展运动",
+    "ja": "ストレッチ",
+    "mn": "сунгалтын дасгал",
+    "vi": "giãn cơ",
+    "ru": "растяжка"
+  },
+  {
+    "ko": "특정하다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to be specific",
+    "zh": "特定",
+    "ja": "特定する",
+    "mn": "тодорхойлох",
+    "vi": "cụ thể",
+    "ru": "точно определенный, указанный"
+  },
+  {
+    "ko": "반복적",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "repetitive",
+    "zh": "反复的",
+    "ja": "反復的",
+    "mn": "давтагдсан",
+    "vi": "có tính lặp lại",
+    "ru": "повторяющийся"
+  },
+  {
+    "ko": "속이 거북하다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "stomach is bloated",
+    "zh": "胃里不舒服",
+    "ja": "胃がもたれる",
+    "mn": "гэдэс царайх",
+    "vi": "đầy bụng",
+    "ru": "тяжесть в желудке"
+  },
+  {
+    "ko": "한",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "approximate",
+    "zh": "大约",
+    "ja": "約",
+    "mn": "ойролцоогоор",
+    "vi": "khoảng",
+    "ru": "приблизительно"
+  },
+  {
+    "ko": "아랫배",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "lower stomach",
+    "zh": "下腹",
+    "ja": "下腹部",
+    "mn": "хэвлийн доод хэсэг",
+    "vi": "bụng dưới",
+    "ru": "низ живота"
+  },
+  {
+    "ko": "살펴보다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to examine",
+    "zh": "观察",
+    "ja": "調べる",
+    "mn": "ажиглах",
+    "vi": "xem xét",
+    "ru": "осматривать"
+  },
+  {
+    "ko": "원인",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "cause",
+    "zh": "原因",
+    "ja": "原因",
+    "mn": "шалтгаан",
+    "vi": "nguyên nhân",
+    "ru": "причина"
+  },
+  {
+    "ko": "대담",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "talk",
+    "zh": "对话",
+    "ja": "対談",
+    "mn": "ярилцлага",
+    "vi": "cuộc đối thoại",
+    "ru": "беседа"
+  },
+  {
+    "ko": "일상생활",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "everyday life",
+    "zh": "日常生活",
+    "ja": "日常生活",
+    "mn": "өдөр тутмын амьдрал",
+    "vi": "cuộc sống hàng ngày",
+    "ru": "повседневная жизнь"
+  },
+  {
+    "ko": "눈을 뜨다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to open one's eyes",
+    "zh": "睁开眼睛",
+    "ja": "目を開ける",
+    "mn": "нүдээ нээх",
+    "vi": "mở mắt",
+    "ru": "открывать глаза"
+  },
+  {
+    "ko": "노화",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "aging",
+    "zh": "衰老",
+    "ja": "老化",
+    "mn": "хөгшрөлт",
+    "vi": "lão hóa",
+    "ru": "старение"
+  },
+  {
+    "ko": "염증",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "inflammation",
+    "zh": "炎症",
+    "ja": "炎症",
+    "mn": "үрэвсэл",
+    "vi": "viêm",
+    "ru": "воспаление"
+  },
+  {
+    "ko": "예방하다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to prevent",
+    "zh": "预防",
+    "ja": "予防する",
+    "mn": "урьдчилан сэргийлэх",
+    "vi": "phòng ngừa",
+    "ru": "предотвращать"
+  },
+  {
+    "ko": "얼음찜질",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "ice massage",
+    "zh": "冰敷",
+    "ja": "アイシング",
+    "mn": "мөсөн жин",
+    "vi": "chườm đá",
+    "ru": "ледяной компресс"
+  },
+  {
+    "ko": "눈물이 흐르다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "tears are falling",
+    "zh": "流眼泪",
+    "ja": "涙が流れる",
+    "mn": "нулимс урсах",
+    "vi": "chảy nước mắt",
+    "ru": "слёзы текут"
+  },
+  {
+    "ko": "마르다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to dry",
+    "zh": "干",
+    "ja": "乾く",
+    "mn": "хатах",
+    "vi": "khô",
+    "ru": "сохнуть"
+  },
+  {
+    "ko": "인공",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "artificial",
+    "zh": "人工",
+    "ja": "人工",
+    "mn": "хиймэл",
+    "vi": "nhân tạo",
+    "ru": "искусственный"
+  },
+  {
+    "ko": "주위",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "surrounding",
+    "zh": "周围",
+    "ja": "周り",
+    "mn": "эргэн тойрон",
+    "vi": "xung quanh",
+    "ru": "окружение"
+  },
+  {
+    "ko": "없애다",
+    "unit": "2-1",
+    "book": "SB",
+    "en": "to get rid of",
+    "zh": "消除",
+    "ja": "除去する",
+    "mn": "арилгах",
+    "vi": "loại bỏ",
+    "ru": "избавляться"
+  },
+  {
+    "ko": "탄산음료",
+    "unit": "2-1",
+    "book": "WB",
+    "en": "carbonated drink (soda)",
+    "zh": "碳酸饮料",
+    "ja": "炭酸飲料",
+    "mn": "хийжүүлсэн ундаа",
+    "vi": "đồ uống có ga",
+    "ru": "газированный напиток"
+  },
+  {
+    "ko": "소매",
+    "unit": "2-1",
+    "book": "WB",
+    "en": "sleeve",
+    "zh": "袖子",
+    "ja": "袖",
+    "mn": "ханцуй",
+    "vi": "tay áo",
+    "ru": "рукав"
+  },
+  {
+    "ko": "가리다",
+    "unit": "2-1",
+    "book": "WB",
+    "en": "to cover",
+    "zh": "遮住",
+    "ja": "隠す",
+    "mn": "хаах",
+    "vi": "che",
+    "ru": "прикрывать"
+  },
+  {
+    "ko": "개봉하다",
+    "unit": "2-1",
+    "book": "WB",
+    "en": "to release",
+    "zh": "上映",
+    "ja": "公開する",
+    "mn": "нээлтээ хийх",
+    "vi": "công chiếu",
+    "ru": "выпускать (в прокат)"
+  },
+  {
+    "ko": "시차",
+    "unit": "2-1",
+    "book": "WB",
+    "en": "time difference",
+    "zh": "时差",
+    "ja": "時差",
+    "mn": "цагийн зөрүү",
+    "vi": "chênh lệch múi giờ",
+    "ru": "разница во времени"
+  },
+  {
+    "ko": "외식하다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to eat out",
+    "zh": "在外面吃饭",
+    "ja": "外食する",
+    "mn": "гадуур хооллох",
+    "vi": "ăn ngoài",
+    "ru": "есть вне дома"
+  },
+  {
+    "ko": "과식하다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to overeat",
+    "zh": "吃多了",
+    "ja": "過食する",
+    "mn": "хэтрүүлэн идэх",
+    "vi": "ăn quá nhiều",
+    "ru": "переедать"
+  },
+  {
+    "ko": "야식을 먹다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to have a late-night snack",
+    "zh": "吃夜宵",
+    "ja": "夜食を食べる",
+    "mn": "шөнө орой юм идэх",
+    "vi": "ăn khuya",
+    "ru": "есть на ночь"
+  },
+  {
+    "ko": "짜게 / 달게 먹다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to eat salty / sweet",
+    "zh": "吃咸的 / 甜的",
+    "ja": "塩辛く / 甘く食べる",
+    "mn": "давстай / чихэрлэг идэх",
+    "vi": "ăn mặn / ngọt",
+    "ru": "есть солёное / сладкое"
+  },
+  {
+    "ko": "기름진 음식을 먹다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to eat greasy food",
+    "zh": "吃油腻的食物",
+    "ja": "油っこいものを食べる",
+    "mn": "тостой хоол идэх",
+    "vi": "ăn đồ dầu mỡ",
+    "ru": "есть жирную пищу"
+  },
+  {
+    "ko": "식사 시간이 불규칙하다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "meal times are irregular",
+    "zh": "吃饭时间不规律",
+    "ja": "食事時間が不規則だ",
+    "mn": "хооллох цаг тогтмол бус",
+    "vi": "giờ ăn không đều đặn",
+    "ru": "нерегулярное питание"
+  },
+  {
+    "ko": "혈압이 높아지다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "one's blood pressure rises",
+    "zh": "血压升高",
+    "ja": "血圧が上がる",
+    "mn": "цусны даралт ихсэх",
+    "vi": "huyết áp tăng",
+    "ru": "давление повышается"
+  },
+  {
+    "ko": "당뇨병에 걸리다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to develop diabetes",
+    "zh": "得糖尿病",
+    "ja": "糖尿病にかかる",
+    "mn": "чихрийн шижинтэй болох",
+    "vi": "mắc bệnh tiểu đường",
+    "ru": "заболеть диабетом"
+  },
+  {
+    "ko": "충치가 생기다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to have a cavity",
+    "zh": "长蛀牙",
+    "ja": "虫歯ができる",
+    "mn": "шүд хорхойтох",
+    "vi": "bị sâu răng",
+    "ru": "появляется кариес"
+  },
+  {
+    "ko": "비만이 되다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to become obese",
+    "zh": "变胖",
+    "ja": "肥満になる",
+    "mn": "таргалах",
+    "vi": "mắc bệnh béo phì",
+    "ru": "страдать ожирением"
+  },
+  {
+    "ko": "위염에 걸리다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to develop gastritis",
+    "zh": "得胃炎",
+    "ja": "胃炎になる",
+    "mn": "ходоодны үрэвсэлтэй болох",
+    "vi": "bị viêm dạ dày",
+    "ru": "заболеть гастритом"
+  },
+  {
+    "ko": "나트륨",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "sodium",
+    "zh": "钠",
+    "ja": "ナトリウム",
+    "mn": "натри",
+    "vi": "natri",
+    "ru": "натрий"
+  },
+  {
+    "ko": "튀김",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "fried food",
+    "zh": "油炸食品",
+    "ja": "揚げ物",
+    "mn": "шарсан хоол",
+    "vi": "đồ chiên",
+    "ru": "блюдо во фритюре"
+  },
+  {
+    "ko": "볶음",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "stir-fry",
+    "zh": "炒菜",
+    "ja": "炒め物",
+    "mn": "хуурсан хоол",
+    "vi": "món xào",
+    "ru": "жареное блюдо"
+  },
+  {
+    "ko": "젓갈",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "salted seafood",
+    "zh": "酱菜",
+    "ja": "塩辛",
+    "mn": "давсалсан далайн бүтээгдэхүүн",
+    "vi": "mắm",
+    "ru": "ферментированные / солёные морепродукты"
+  },
+  {
+    "ko": "해당되다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to be applicable",
+    "zh": "属于",
+    "ja": "該当する",
+    "mn": "хамаарагдах",
+    "vi": "được phù hợp, được tương ứng",
+    "ru": "соответствовать"
+  },
+  {
+    "ko": "칼럼",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "column",
+    "zh": "专栏",
+    "ja": "コラム",
+    "mn": "нийтлэл",
+    "vi": "cột, mục",
+    "ru": "колонка"
+  },
+  {
+    "ko": "제때",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "regular times",
+    "zh": "按时",
+    "ja": "定刻に",
+    "mn": "цагтаа",
+    "vi": "sự đúng giờ, đúng hẹn",
+    "ru": "вовремя"
+  },
+  {
+    "ko": "현대인",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "modern people",
+    "zh": "现代人",
+    "ja": "現代人",
+    "mn": "орчин үеийн хүн",
+    "vi": "người hiện đại",
+    "ru": "современный человек"
+  },
+  {
+    "ko": "뇌",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "brain",
+    "zh": "脑",
+    "ja": "脳",
+    "mn": "тархи",
+    "vi": "não",
+    "ru": "мозг"
+  },
+  {
+    "ko": "식욕",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "appetite",
+    "zh": "食欲",
+    "ja": "食欲",
+    "mn": "хоолны дуршил",
+    "vi": "sự thèm ăn",
+    "ru": "аппетит"
+  },
+  {
+    "ko": "육류",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "meat",
+    "zh": "肉类",
+    "ja": "肉類",
+    "mn": "махан бүтээгдэхүүн",
+    "vi": "các loại thịt",
+    "ru": "мясо / мясные продукты"
+  },
+  {
+    "ko": "매끼",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "every meal",
+    "zh": "每顿饭",
+    "ja": "毎食",
+    "mn": "хоол болгон",
+    "vi": "mỗi bữa ăn",
+    "ru": "каждый приём пищи"
+  },
+  {
+    "ko": "적당히",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "moderately",
+    "zh": "适当地",
+    "ja": "適度に",
+    "mn": "тохиромжтой",
+    "vi": "một cách vừa phải",
+    "ru": "умеренно"
+  },
+  {
+    "ko": "섭취하다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to intake",
+    "zh": "摄取",
+    "ja": "摂取する",
+    "mn": "хэрэглэх",
+    "vi": "hấp thụ",
+    "ru": "потреблять"
+  },
+  {
+    "ko": "끼",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "counting unit for meals",
+    "zh": "顿",
+    "ja": "食",
+    "mn": "удаа",
+    "vi": "bữa",
+    "ru": "приём пищи (счётное слово)"
+  },
+  {
+    "ko": "하루치",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "one day's proportion",
+    "zh": "一天的量",
+    "ja": "一日分",
+    "mn": "нэг өдрийн хэмжээ",
+    "vi": "khẩu phần một ngày",
+    "ru": "дневная норма"
+  },
+  {
+    "ko": "어쩔 수 없다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to be unavoidable",
+    "zh": "没办法",
+    "ja": "仕方ない",
+    "mn": "аргагүй",
+    "vi": "không thể tránh khỏi",
+    "ru": "ничего не поделаешь"
+  },
+  {
+    "ko": "오이",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "cucumber",
+    "zh": "黄瓜",
+    "ja": "きゅうり",
+    "mn": "өргөст хэмх",
+    "vi": "dưa chuột",
+    "ru": "огурец"
+  },
+  {
+    "ko": "유지",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "maintenance",
+    "zh": "维持",
+    "ja": "維持",
+    "mn": "хадгалах",
+    "vi": "duy trì",
+    "ru": "поддержание"
+  },
+  {
+    "ko": "연결하다",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "to connect",
+    "zh": "连接",
+    "ja": "繋ぐ",
+    "mn": "холбох",
+    "vi": "kết nối",
+    "ru": "соединять"
+  },
+  {
+    "ko": "열량",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "calories",
+    "zh": "热量",
+    "ja": "カロリー",
+    "mn": "илчлэг",
+    "vi": "calo",
+    "ru": "калории"
+  },
+  {
+    "ko": "당류",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "sugars",
+    "zh": "糖类",
+    "ja": "糖類",
+    "mn": "чихэрлэг зүйлс",
+    "vi": "các loại đường",
+    "ru": "сахара"
+  },
+  {
+    "ko": "권장량",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "recommended amount",
+    "zh": "推荐量",
+    "ja": "推奨量",
+    "mn": "зөвлөсөн хэмжээ",
+    "vi": "lượng khuyến nghị",
+    "ru": "рекомендуемое количество"
+  },
+  {
+    "ko": "팥빙수",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "red bean shaved ice",
+    "zh": "红豆冰沙",
+    "ja": "パッピンス（かき氷）",
+    "mn": "будааны мөстэй зууш",
+    "vi": "patbingsu (đá bào đậu đỏ)",
+    "ru": "патбинсу (ледяная стружка с красной фасолью)"
+  },
+  {
+    "ko": "짜장면",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "black bean sauce noodles",
+    "zh": "炸酱面",
+    "ja": "ジャージャー麺",
+    "mn": "хар сүмстэй гоймон",
+    "vi": "mì tương đen",
+    "ru": "чачжанмён (лапша с чёрным соусом)"
+  },
+  {
+    "ko": "포스터",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "poster",
+    "zh": "海报",
+    "ja": "ポスター",
+    "mn": "зурагт хуудас",
+    "vi": "áp phích",
+    "ru": "плакат"
+  },
+  {
+    "ko": "경고",
+    "unit": "2-2",
+    "book": "SB",
+    "en": "warning",
+    "zh": "警告",
+    "ja": "警告",
+    "mn": "анхааруулга",
+    "vi": "cảnh báo",
+    "ru": "предупреждение"
+  },
+  {
+    "ko": "표정",
+    "unit": "2-2",
+    "book": "WB",
+    "en": "facial expression",
+    "zh": "表情",
+    "ja": "表情",
+    "mn": "нүүрний хувирал",
+    "vi": "biểu cảm",
+    "ru": "выражение лица"
+  },
+  {
+    "ko": "혈관",
+    "unit": "2-2",
+    "book": "WB",
+    "en": "blood vessel",
+    "zh": "血管",
+    "ja": "血管",
+    "mn": "судас",
+    "vi": "mạch máu",
+    "ru": "кровеносный сосуд"
+  },
+  {
+    "ko": "질병",
+    "unit": "2-2",
+    "book": "WB",
+    "en": "disease",
+    "zh": "疾病",
+    "ja": "疾病",
+    "mn": "өвчин",
+    "vi": "bệnh tật",
+    "ru": "болезнь"
+  },
+  {
+    "ko": "호소하다",
+    "unit": "2-2",
+    "book": "WB",
+    "en": "to appeal",
+    "zh": "诉说",
+    "ja": "訴える",
+    "mn": "гомдоллох",
+    "vi": "kêu ca",
+    "ru": "жаловаться"
+  },
+  {
+    "ko": "수면 장애",
+    "unit": "2-2",
+    "book": "WB",
+    "en": "sleep disorder",
+    "zh": "睡眠障碍",
+    "ja": "睡眠障害",
+    "mn": "нойрны хямрал",
+    "vi": "rối loạn giấc ngủ",
+    "ru": "расстройство сна"
+  },
+  {
+    "ko": "수선비",
+    "unit": "2-2",
+    "book": "WB",
+    "en": "repair fee",
+    "zh": "修理费",
+    "ja": "修理費",
+    "mn": "засварын төлбөр",
+    "vi": "phí sửa chữa",
+    "ru": "плата за ремонт"
+  },
+  {
+    "ko": "야근",
+    "unit": "2-2",
+    "book": "WB",
+    "en": "working overtime",
+    "zh": "加班",
+    "ja": "夜勤",
+    "mn": "илүү цагаар ажиллах",
+    "vi": "làm thêm giờ",
+    "ru": "сверхурочная работа"
+  }
+];
+
+const MILESTONE_MSGS = {
+  10:  { title:'🎉 대단해요! 팡파레! 🎉',   msg: pts => `목표 점수 [ ${pts}점 ] 도달!` },
+  30:  { title:'🎉 대단해요! 팡파레! 🎉',   msg: pts => `목표 점수 [ ${pts}점 ] 도달!` },
+  50:  { title:'🎉 대단해요! 팡파레! 🎉',   msg: pts => `목표 점수 [ ${pts}점 ] 도달!` },
+  100: { title:'👑 단어 마스터 등극! 👑',   msg: pts => `꿈의 점수 ${pts}점 돌파! 대단해요!` },
+  200: { title:'💎 단어 고수 등극! 💎',     msg: pts => `놀라운 실력! ${pts}점 돌파! 멈출 수 없죠?` },
+  300: { title:'🏆 전설의 단어왕! 🏆',     msg: pts => `믿을 수 없어요! ${pts}점 달성! 당신은 전설입니다!` }
+};
+
+let currentLang = null, currentUnit = 'all', isReverse = false;
+let score = 0, combo = 0, wrongStreak = 0;
+let timeLeft = 50, timerInt = null, penaltyDone = false;
+let isPaused = false, milestones = {};
+let shuffleQueue = [], roundCount = 0;
+
+const LANG_LABELS = {
+  en: 'English',
+  zh: '中文',
+  ja: '日本語',
+  mn: 'Монгол',
+  vi: 'Tiếng Việt',
+  ru: 'Русский'
+};
+
+function getPool() {
+  return wordData.filter(w => {
+    if (!w[currentLang]) return false;
+    if (currentUnit === 'all') return true;
+    return w.unit.split(',').includes(currentUnit);
+  });
+}
+
+function buildQueue(pool) {
+  const idx = pool.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx;
+}
+
+function popNextWord(pool) {
+  if (shuffleQueue.length === 0) {
+    roundCount++;
+    shuffleQueue = buildQueue(pool);
+    if (roundCount > 1) showFeedback(`🔄 ${roundCount}번째 라운드 시작! 모든 단어를 다시 섞었습니다.`, 'ok');
+  }
+  return pool[shuffleQueue.shift()];
+}
+
+function updateRoundBar(total) {
+  document.getElementById('round-row').classList.add('visible');
+  const done = total - shuffleQueue.length;
+  document.getElementById('round-lbl').textContent = `라운드 ${roundCount}`;
+  document.getElementById('rbar-fill').style.width = Math.round((done / total) * 100) + '%';
+  document.getElementById('round-cnt').textContent = `${done}/${total}`;
+}
+
+function pickLang(lang) {
+  document.getElementById('lang-screen').classList.remove('show');
+  isReverse = false;
+  startWithLang(lang);
+}
+
+function switchLang(lang) {
+  clearInterval(timerInt);
+  isReverse = (currentLang === lang) ? !isReverse : false;
+  startWithLang(lang);
+}
+
+function switchUnit(unit) {
+  currentUnit = unit;
+  document.querySelectorAll('.unit-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('unit-' + unit).classList.add('active');
+  if (currentLang) {
+    clearInterval(timerInt);
+    startWithLang(currentLang);
+  }
+}
+
+function updateTabUI() {
+  document.querySelectorAll('.lang-tab').forEach(b => {
+    const old = b.querySelector('.reverse-badge');
+    if (old) old.remove();
+    b.className = 'lang-tab';
+  });
+  const tab = document.getElementById('tab-' + currentLang);
+  tab.classList.add(isReverse ? 'reverse-' + currentLang : 'active-' + currentLang);
+  if (isReverse) {
+    const badge = document.createElement('span');
+    badge.className = 'reverse-badge';
+    badge.textContent = '⇄';
+    tab.appendChild(badge);
+  }
+}
+
+function startWithLang(lang) {
+  currentLang = lang;
+  updateTabUI();
+  document.getElementById('quiz-card').style.display = 'block';
+  score = 0; combo = 0; wrongStreak = 0;
+  milestones = {10:false, 30:false, 50:false, 100:false, 200:false, 300:false};
+  const pool = getPool();
+  shuffleQueue = buildQueue(pool);
+  roundCount = 1;
+  updateStats();
+  nextQ();
+}
+
+function updateStats() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('combo-val').textContent = combo;
+  document.getElementById('wrong-val').textContent = wrongStreak;
+}
+
+function nextQ() {
+  if (isPaused) return;
+  clearInterval(timerInt);
+  penaltyDone = false; timeLeft = 50;
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback'; fb.textContent = '';
+  const pool = getPool();
+  const q = popNextWord(pool);
+  updateRoundBar(pool.length);
+
+  document.getElementById('q-direction').textContent = isReverse
+    ? `${LANG_LABELS[currentLang]} → 한국어`
+    : `한국어 → ${LANG_LABELS[currentLang]}`;
+  document.getElementById('q-tag').textContent = `${q.unit} · ${q.book}`;
+
+  let correct, getOpt;
+  if (isReverse) {
+    document.getElementById('q-word').textContent = q[currentLang];
+    correct = q.ko; getOpt = w => w.ko;
+  } else {
+    document.getElementById('q-word').textContent = q.ko;
+    correct = q[currentLang]; getOpt = w => w[currentLang];
+  }
+
+  const allPool = wordData.filter(w => w[currentLang]);
+  const opts = [correct];
+  let safety = 0;
+  while (opts.length < 4 && safety < 200) {
+    safety++;
+    const src = pool.length >= 4 ? pool : allPool;
+    const rand = getOpt(src[Math.floor(Math.random() * src.length)]);
+    if (!opts.includes(rand)) opts.push(rand);
+  }
+  opts.sort(() => Math.random() - 0.5);
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => checkAnswer(opt, btn, correct));
+    container.appendChild(btn);
+  });
+  startTimer();
+}
+
+function startTimer() {
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = '100%';
+  fill.classList.remove('danger');
+  timerInt = setInterval(() => {
+    if (isPaused) return;
+    timeLeft--;
+    fill.style.width = (timeLeft / 50 * 100) + '%';
+    if (timeLeft < 20) fill.classList.add('danger');
+    if (timeLeft < 20 && !penaltyDone) {
+      penaltyDone = true;
+      score = Math.max(0, score - 1);
+      updateStats();
+      showFeedback('⏱️ 3초 경과! (-1점)', 'bad');
+    }
+    if (timeLeft <= 0) { clearInterval(timerInt); onTimeout(); }
+  }, 100);
+}
+
+function onTimeout() {
+  combo = 0; wrongStreak++;
+  if (wrongStreak % 2 === 0 && wrongStreak > 0) {
+    score = Math.max(0, score - 1);
+    showFeedback('🚨 시간 초과 + 연속 오답 감점! (-1점)', 'bad');
+  } else {
+    showFeedback('⏰ 시간 초과! 다음 문제로 넘어갑니다.', 'bad');
+  }
+  updateStats(); disableOpts();
+  setTimeout(nextQ, 1300);
+}
+
+function checkAnswer(selected, btn, correct) {
+  if (isPaused) return;
+  clearInterval(timerInt); disableOpts();
+  if (selected === correct) {
+    btn.classList.add('correct');
+    wrongStreak = 0; combo++;
+    let added = 1;
+    if (combo === 2)     { added = 3; showFeedback('🎉 2연속 콤보! (+3점)', 'combo'); }
+    else if (combo >= 3) { added = 5; showFeedback(`🔥 ${combo}연속 콤보 대박! (+5점)`, 'combo'); }
+    else                 { showFeedback('정답입니다! 👍 (+1점)', 'ok'); }
+    score += added; updateStats();
+    if (checkMilestone()) return;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn').forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    combo = 0; wrongStreak++;
+    if (wrongStreak >= 2 && wrongStreak % 2 === 0) {
+      score = Math.max(0, score - 1);
+      showFeedback(`틀렸습니다! 연속 오답 감점 💀 (-1점)  정답: ${correct}`, 'bad');
+    } else {
+      showFeedback(`틀렸습니다! ❌  정답: ${correct}`, 'bad');
+    }
+    updateStats();
+  }
+  setTimeout(nextQ, 1600);
+}
+
+function disableOpts() { document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true); }
+
+function showFeedback(msg, cls) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback ' + cls;
+  fb.textContent = msg;
+}
+
+function checkMilestone() {
+  for (const t of [10, 30, 50, 100, 200, 300]) {
+    if (score >= t && !milestones[t]) {
+      milestones[t] = true; triggerCelebration(t); return true;
+    }
+  }
+  return false;
+}
+
+function triggerCelebration(pts) {
+  isPaused = true; clearInterval(timerInt); playFanfare();
+  const m = MILESTONE_MSGS[pts];
+  document.getElementById('cel-title').textContent = m.title;
+  document.getElementById('cel-msg').textContent   = m.msg(pts);
+  document.getElementById('cel-overlay').classList.add('show');
+}
+
+function closeCelebration() {
+  document.getElementById('cel-overlay').classList.remove('show');
+  isPaused = false; nextQ();
+}
+
+function playFanfare() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ctx = new AC();
+  const notes = [261.63, 329.63, 392.00, 523.25];
+  const now = ctx.currentTime;
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now + i * 0.12);
+    gain.gain.setValueAtTime(0.2, now + i * 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.6);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now + i * 0.12); osc.stop(now + i * 0.12 + 0.6);
+  });
+}
+</script>
+</body>
+</html>
